@@ -7,8 +7,8 @@
 
   const DATA = window.STUDENT_BOOK_DATA;
   window.STUDENT_BOOK_LESSONS = window.STUDENT_BOOK_LESSONS || {};
-  const MEDIA_CACHE_NAME = "edukasaun-studentbook-media-v1";
-  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v7";
+  const MEDIA_CACHE_NAME = "edukasaun-studentbook-media-v2";
+  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v8";
   const STORAGE_KEY = "et_studentbook_last_lesson";
   const loadedScriptPromises = new Map();
 

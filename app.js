@@ -8,7 +8,7 @@
   const DATA = window.STUDENT_BOOK_DATA;
   window.STUDENT_BOOK_LESSONS = window.STUDENT_BOOK_LESSONS || {};
   const MEDIA_CACHE_NAME = "edukasaun-studentbook-media-v2";
-  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v12";
+  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v13";
   const STORAGE_KEY = "et_studentbook_last_lesson";
   const THEME_STORAGE_KEY = "et_studentbook_theme";
   const loadedScriptPromises = new Map();
@@ -1381,10 +1381,21 @@
       return;
     }
 
-    const isUnit2 = period === 1 && Number(lessonNum) >= 13 && Number(lessonNum) <= 21;
-    const isReview = period === 1 && Number(lessonNum) >= 25 && Number(lessonNum) <= 30;
-    const pillMod = period === 2 ? "lesson-code-pill--p2" : period === 3 ? "lesson-code-pill--p3" : isReview ? "lesson-code-pill--review" : isUnit2 ? "lesson-code-pill--u2" : "";
-    const titleMod = isReview ? "lesson-title-en--review" : isUnit2 ? "lesson-title-en--u2" : "";
+    const numLesson = Number(lessonNum);
+    const isUnit2 = numLesson >= 13 && numLesson <= 21;
+    const isReview = numLesson >= 25 && numLesson <= 30;
+    let pillMod = "";
+    let titleMod = "";
+    if (period === 2) {
+      pillMod = isReview ? "lesson-code-pill--p2-review" : isUnit2 ? "lesson-code-pill--p2-u2" : "lesson-code-pill--p2";
+      titleMod = isReview ? "lesson-title-en--p2-review" : isUnit2 ? "lesson-title-en--p2-u2" : "lesson-title-en--p2";
+    } else if (period === 3) {
+      pillMod = isReview ? "lesson-code-pill--p3-review" : isUnit2 ? "lesson-code-pill--p3-u2" : "lesson-code-pill--p3";
+      titleMod = isReview ? "lesson-title-en--p3-review" : isUnit2 ? "lesson-title-en--p3-u2" : "lesson-title-en--p3";
+    } else {
+      pillMod = isReview ? "lesson-code-pill--review" : isUnit2 ? "lesson-code-pill--u2" : "";
+      titleMod = isReview ? "lesson-title-en--review" : isUnit2 ? "lesson-title-en--u2" : "";
+    }
     const sectionsHtml = lesson.sections
       .map((sec) => {
         if (sec.type === "dialogue") return renderDialogueSection(sec);
@@ -1501,7 +1512,8 @@
           const unplaced = chips.filter((c) => !c.disabled).length;
           let wrongCount = 0;
           placed.forEach((li) => {
-            if (li.dataset.expectedCat === li.dataset.placedCat) {
+            const validCats = (li.dataset.expectedCat || "").split("|").map((s) => s.trim());
+            if (validCats.includes(li.dataset.placedCat)) {
               li.classList.add("is-correct");
             } else {
               li.classList.add("is-wrong");
@@ -1720,6 +1732,8 @@
       `;
     }
 
+    const hasActivities = Array.isArray(lesson.activities) && lesson.activities.length > 0;
+
     lessonContainer.innerHTML = `
       <article class="lesson-article">
         <header class="lesson-hero">
@@ -1729,16 +1743,14 @@
         </header>
 
         <div class="assessment-tabs" role="tablist" aria-label="Assessment sections">
-          <button type="button" class="assessment-tab-btn is-active" role="tab" aria-selected="true" data-atab="activities">Activities</button>
-          <button type="button" class="assessment-tab-btn" role="tab" aria-selected="false" data-atab="tasks">Task Sheet</button>
+          ${hasActivities ? `<button type="button" class="assessment-tab-btn is-active" role="tab" aria-selected="true" data-atab="activities">Activities</button>` : ""}
+          <button type="button" class="assessment-tab-btn ${hasActivities ? "" : "is-active"}" role="tab" aria-selected="${hasActivities ? "false" : "true"}" data-atab="tasks">Task Sheet</button>
           <button type="button" class="assessment-tab-btn" role="tab" aria-selected="false" data-atab="rubric">Rubric</button>
         </div>
 
-        <div class="assessment-panel" data-apanel="activities">
-          ${activitiesHtml}
-        </div>
+        ${hasActivities ? `<div class="assessment-panel" data-apanel="activities">${activitiesHtml}</div>` : ""}
 
-        <div class="assessment-panel" data-apanel="tasks" hidden>
+        <div class="assessment-panel" data-apanel="tasks" ${hasActivities ? "hidden" : ""}>
           <div class="lang-toggle-bar" role="group" aria-label="Task sheet language">
             <button type="button" class="lang-pill-btn is-active" data-lang-target="tasks" data-lang="en">English</button>
             <button type="button" class="lang-pill-btn" data-lang-target="tasks" data-lang="tet">Tetun</button>
@@ -1790,6 +1802,9 @@
     });
 
     initAudioPlayers();
+    initPracticeCards();
+    initSortExercises();
+    initResourceLinks();
   }
 
   function initResourceLinks() {
@@ -2187,6 +2202,9 @@
     `;
 
     initAudioPlayers();
+    initPracticeCards();
+    initSortExercises();
+    initResourceLinks();
   }
 
   /* ------------------------------------------------------------------------
@@ -2618,18 +2636,21 @@
             hasEmpty = true;
             allCorrect = false;
             blank.classList.add("is-empty-warn");
-          } else if (val.toLowerCase() === expected.toLowerCase()) {
-            blank.classList.add("is-correct");
-            if (mark) {
-              mark.textContent = "✓";
-              mark.classList.add("practice-mark--ok");
-            }
           } else {
-            allCorrect = false;
-            blank.classList.add("is-wrong");
-            if (mark) {
-              mark.textContent = "✕";
-              mark.classList.add("practice-mark--no");
+            const accepted = expected.split("|").map((s) => s.trim().toLowerCase());
+            if (accepted.includes(val.toLowerCase()) || accepted.map((s) => normalizeWord(s)).includes(normalizeWord(val))) {
+              blank.classList.add("is-correct");
+              if (mark) {
+                mark.textContent = "✓";
+                mark.classList.add("practice-mark--ok");
+              }
+            } else {
+              allCorrect = false;
+              blank.classList.add("is-wrong");
+              if (mark) {
+                mark.textContent = "✕";
+                mark.classList.add("practice-mark--no");
+              }
             }
           }
         });

@@ -4755,3 +4755,361 @@ html[data-theme="dark"] .circled-word {
   border-color: #60A5FA;
   color: #93C5FD;
 }
+
+
+/* ==========================================================================
+   Period 2 & Period 3 Theme Colors & Shared Components
+   ========================================================================== */
+
+.lesson-code-pill--p2 {
+  background-color: #D99B0C;
+}
+.lesson-title-en--p2 {
+  color: #B47B00;
+}
+.lesson-code-pill--p2-u2 {
+  background-color: #D8695E;
+}
+.lesson-title-en--p2-u2 {
+  color: #C25348;
+}
+.lesson-code-pill--p2-review {
+  background-color: #C77A6B;
+}
+.lesson-title-en--p2-review {
+  color: #A85E50;
+}
+
+.lesson-code-pill--p3 {
+  background-color: #8E448A;
+}
+.lesson-title-en--p3 {
+  color: #7A3576;
+}
+.lesson-code-pill--p3-u2 {
+  background-color: #66458C;
+}
+.lesson-title-en--p3-u2 {
+  color: #543678;
+}
+.lesson-code-pill--p3-review {
+  background-color: #8E76AD;
+}
+.lesson-title-en--p3-review {
+  color: #6F5791;
+}
+
+/* Multi-column sort buckets (3, 5, 6 buckets) */
+.sort-buckets--3 {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.sort-buckets--6 {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.sort-bucket--neutral {
+  background-color: #F0F6FC;
+  border-color: #93B4D8;
+}
+.sort-bucket--green {
+  background-color: #ECFDF5;
+  border-color: #6EE7B7;
+}
+.sort-bucket--amber {
+  background-color: #FFFBEB;
+  border-color: #FCD34D;
+}
+.sort-bucket--purple {
+  background-color: #F5F3FF;
+  border-color: #C4B5FD;
+}
+.sort-bucket--rose {
+  background-color: #FFF1F2;
+  border-color: #FDA4AF;
+}
+
+/* Reading Prose Card */
+.reading-prose-card {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 22px;
+  background-color: #FFFFFF;
+  border: 1.5px solid #D5DFEC;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  line-height: 1.65;
+  font-size: 1.02rem;
+}
+.reading-prose-card p {
+  margin: 0 0 12px;
+}
+.reading-prose-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* Color & Shape Visual Chips (P2 L8) */
+.color-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 10px;
+  max-width: 660px;
+  margin: 0 auto;
+}
+.color-swatch-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  background-color: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  text-align: center;
+}
+.color-swatch-box {
+  width: 56px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(15, 23, 42, 0.22);
+}
+
+/* Digital Clock & Time Cards (P2 L13, L27) */
+.clock-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px auto;
+  max-width: 680px;
+}
+.clock-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background-color: #0F172A;
+  color: #38BDF8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  box-shadow: var(--shadow-card);
+}
+.clock-chip-sub {
+  margin-top: 4px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #E2E8F0;
+  letter-spacing: 0;
+}
+
+/* Family Tree Diagram (P2 L18, L19, L29, A4) */
+.family-tree-card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 14px;
+  background-color: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: var(--radius-lg);
+}
+.family-tree-level {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.family-node {
+  min-width: 112px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #FFFFFF;
+  border: 2px solid #94A3B8;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+.family-node strong {
+  display: block;
+  color: var(--brand-navy);
+  font-size: 0.96rem;
+}
+.family-node span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.family-tree-connector {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #64748B;
+  line-height: 1;
+}
+
+/* Clean HTML Mini Calendar (P3 L1, L2) */
+.mini-calendars-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  max-width: 600px;
+  margin: 14px auto 0;
+}
+.mini-calendar {
+  background-color: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.mini-calendar-head {
+  padding: 7px 10px;
+  background-color: #8E448A;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+.mini-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  padding: 8px;
+  text-align: center;
+  font-size: 0.82rem;
+}
+.mini-cal-dow {
+  font-weight: 800;
+  color: var(--text-secondary);
+  padding-bottom: 4px;
+}
+.mini-cal-day {
+  padding: 4px 2px;
+  border-radius: 999px;
+}
+.mini-cal-day.is-circled {
+  background-color: #FEE2E2;
+  border: 2px solid #DC2626;
+  color: #991B1B;
+  font-weight: 900;
+}
+
+/* Country & Flag Cards (P3 L4, L5) */
+.flag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.flag-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 10px;
+  background-color: #FFFFFF;
+  border: 1.5px solid #DCE4EE;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+.flag-card img.flag-img {
+  width: 68px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #CBD5E1;
+}
+.flag-card img.landmark-img {
+  width: 100%;
+  max-width: 140px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.flag-country {
+  font-weight: 800;
+  color: var(--brand-navy);
+  font-size: 0.95rem;
+}
+.flag-nat {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+/* Info Callout / Grammar Tip Box */
+.info-callout-box {
+  max-width: 640px;
+  margin: 12px auto;
+  padding: 14px 18px;
+  background-color: #F0F7FF;
+  border: 1.5px solid #93C5FD;
+  border-left: 5px solid var(--brand-navy);
+  border-radius: var(--radius-md);
+  font-size: 0.96rem;
+}
+.info-callout-box em {
+  color: var(--text-tetun);
+}
+
+/* Dark Mode Overrides for Period 2 & Period 3 Components */
+html[data-theme="dark"] .lesson-title-en--p2 {
+  color: #FCD34D;
+}
+html[data-theme="dark"] .lesson-title-en--p2-u2 {
+  color: #FCA5A5;
+}
+html[data-theme="dark"] .lesson-title-en--p2-review {
+  color: #FDBA9F;
+}
+html[data-theme="dark"] .lesson-title-en--p3 {
+  color: #E9A8E5;
+}
+html[data-theme="dark"] .lesson-title-en--p3-u2 {
+  color: #C4B5FD;
+}
+html[data-theme="dark"] .lesson-title-en--p3-review {
+  color: #DDD6FE;
+}
+html[data-theme="dark"] .reading-prose-card,
+html[data-theme="dark"] .color-swatch-tile,
+html[data-theme="dark"] .family-tree-card,
+html[data-theme="dark"] .family-node,
+html[data-theme="dark"] .mini-calendar,
+html[data-theme="dark"] .flag-card,
+html[data-theme="dark"] .info-callout-box {
+  background-color: #1E293B;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+html[data-theme="dark"] .family-node strong,
+html[data-theme="dark"] .flag-country {
+  color: #E2E8F0;
+}
+html[data-theme="dark"] .sort-bucket--neutral {
+  background-color: #1A2639;
+  border-color: #476A96;
+}
+html[data-theme="dark"] .sort-bucket--green {
+  background-color: #132A20;
+  border-color: #2E8B57;
+}
+html[data-theme="dark"] .sort-bucket--amber {
+  background-color: #2B2412;
+  border-color: #9A7422;
+}
+html[data-theme="dark"] .sort-bucket--purple {
+  background-color: #241C33;
+  border-color: #7C5EB3;
+}
+html[data-theme="dark"] .sort-bucket--rose {
+  background-color: #2E1920;
+  border-color: #A84A61;
+}
+html[data-theme="dark"] .mini-cal-day.is-circled {
+  background-color: #451A1A;
+  border-color: #EF4444;
+  color: #FECACA;
+}

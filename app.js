@@ -8,8 +8,9 @@
   const DATA = window.STUDENT_BOOK_DATA;
   window.STUDENT_BOOK_LESSONS = window.STUDENT_BOOK_LESSONS || {};
   const MEDIA_CACHE_NAME = "edukasaun-studentbook-media-v2";
-  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v9";
+  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v11";
   const STORAGE_KEY = "et_studentbook_last_lesson";
+  const THEME_STORAGE_KEY = "et_studentbook_theme";
   const loadedScriptPromises = new Map();
 
   const periodSelect = document.getElementById("periodSelect");
@@ -213,7 +214,7 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function navigateToResource(resourceId, updateHash = true) {
+  function navigateToResource(resourceId, updateHash = true, options = null) {
     const list = DATA.resourceList || [];
     const found = list.find((r) => r.id === resourceId) || list[0];
     if (!found) return;
@@ -239,10 +240,12 @@
     }
 
     stopActiveAudio();
-    renderResource(currentResourceId);
+    renderResource(currentResourceId, options);
     updateResourcePager();
     boostOfflinePriority(currentPeriod, null, currentResourceId);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!options || !options.transcriptCode) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
 
   function updatePager(slots) {
@@ -330,8 +333,9 @@
   function renderReferenceCallout(ref) {
     if (!ref) return "";
     if (ref.resourceId) {
+      const codeAttr = ref.transcriptCode ? ` data-transcript-code="${escapeHtml(ref.transcriptCode)}"` : "";
       return `
-        <button type="button" class="reference-callout reference-callout--link" data-open-resource="${escapeHtml(ref.resourceId)}" style="margin:16px auto 0;">
+        <button type="button" class="reference-callout reference-callout--link" data-open-resource="${escapeHtml(ref.resourceId)}"${codeAttr} style="margin:16px auto 0;">
           <div class="file-folder-badge" aria-hidden="true">
             <div class="file-folder-label">${escapeHtml(ref.folderLabel)}</div>
           </div>
@@ -1356,12 +1360,7 @@
 
     if (!lesson) {
       const info = DATA.lessonDirectory[key];
-      if (lesson.type === "assessment") {
-      renderAssessmentLesson(lesson);
-      return;
-    }
-
-    const pillMod = period === 2 ? "lesson-code-pill--p2" : period === 3 ? "lesson-code-pill--p3" : "";
+      const pillMod = period === 2 ? "lesson-code-pill--p2" : period === 3 ? "lesson-code-pill--p3" : "";
       lessonContainer.innerHTML = `
         <div class="coming-soon-card">
           <span class="lesson-code-pill ${pillMod}">P${period} L${lessonNum}</span>
@@ -1677,12 +1676,13 @@
   function initResourceLinks() {
     lessonContainer.querySelectorAll("[data-open-resource]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        navigateToResource(btn.dataset.openResource, true);
+        const opts = btn.dataset.transcriptCode ? { transcriptCode: btn.dataset.transcriptCode } : null;
+        navigateToResource(btn.dataset.openResource, true, opts);
       });
     });
   }
 
-  function renderResource(resourceId) {
+  function renderResource(resourceId, options = null) {
     const res = DATA.resources && DATA.resources[resourceId];
     const meta = (DATA.resourceList || []).find((r) => r.id === resourceId);
 
@@ -1765,6 +1765,11 @@
       return;
     }
 
+    if (res.type === "transcripts") {
+      renderTranscriptsResource(res, options);
+      return;
+    }
+
     if (res.type === "wordlist") {
       renderWordListResource(res);
       return;
@@ -1772,6 +1777,223 @@
 
     if (res.type === "numbers") {
       renderNumbersResource(res);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Audio Transcripts Resource View (Student Book pp. 186–198)
+     ------------------------------------------------------------------------ */
+  const COLOR_VOWEL_PREFIX_RE = /^(green tea|silver pin|gray day|red pepper|black cat|white tie|purple shirt|cup of mustard|olive sock|brown cow|blue moon|wooden hook|rose boat|orange door|auburn dog|turquoise toy)\s+/i;
+
+  function formatTranscriptLineHtml(text) {
+    let safe = escapeHtml(text);
+    // Highlight IPA pronunciation segments like /eɪ/, /u/, /aɪ/
+    safe = safe.replace(/(\/[^/\s]{1,5}\/)/g, '<span class="transcript-ipa">$1</span>');
+    // Subtly highlight leading Color Vowel phrase (e.g. "green tea teacher")
+    const m = safe.match(COLOR_VOWEL_PREFIX_RE);
+    if (m) {
+      safe = `<span class="transcript-cv">${m[1]}</span> ` + safe.slice(m[0].length);
+    }
+    return safe;
+  }
+
+  function renderTranscriptsResource(res, options = null) {
+    const items = Array.isArray(window.AUDIO_TRANSCRIPTS) ? window.AUDIO_TRANSCRIPTS : [];
+    const counts = { all: items.length, 1: 0, 2: 0, 3: 0 };
+    items.forEach((it) => {
+      if (counts[it.period] !== undefined) counts[it.period]++;
+    });
+
+    const cardsHtml = items
+      .map((item, idx) => {
+        const slugId = `tr-${item.code.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+        const blocksHtml = (item.blocks || [])
+          .map((blk) => {
+            if (blk.type === "divider") {
+              return `<div class="transcript-divider" aria-hidden="true">• • •</div>`;
+            }
+            if (blk.type === "subhead") {
+              return `<h4 class="transcript-subhead">${escapeHtml(blk.text)}</h4>`;
+            }
+            if (blk.type === "note") {
+              return `<p class="transcript-note">${escapeHtml(blk.text)}</p>`;
+            }
+            if (blk.type === "dialogue") {
+              return `
+                <div class="transcript-dialogue-row">
+                  <span class="transcript-speaker">${escapeHtml(blk.speaker)}</span>
+                  <span class="transcript-utterance">${formatTranscriptLineHtml(blk.text)}</span>
+                </div>
+              `;
+            }
+            if (blk.type === "para") {
+              return `<p class="transcript-para">${formatTranscriptLineHtml(blk.text)}</p>`;
+            }
+            const classes = ["transcript-line"];
+            if (blk.gap) classes.push("transcript-line--gap");
+            if (blk.indent) classes.push("transcript-line--indent");
+            return `<div class="${classes.join(" ")}">${formatTranscriptLineHtml(blk.text)}</div>`;
+          })
+          .join("");
+
+        const audioHtml = item.audio ? `<div class="transcript-audio">${renderAudioPlayer(item.audio)}</div>` : "";
+        const subtitleHtml = item.subtitle ? `<h3 class="transcript-subtitle">${escapeHtml(item.subtitle)}</h3>` : "";
+        const pageLabel = item.page.includes("–") ? `pp. ${item.page}` : `p. ${item.page}`;
+
+        return `
+          <section class="transcript-card" id="${slugId}" data-tr-idx="${idx}" data-tr-period="${item.period}" data-tr-code="${escapeHtml(item.code)}">
+            <header class="transcript-card-header">
+              <span class="transcript-pill">${escapeHtml(item.code)} ${escapeHtml(item.kind)}</span>
+              <span class="transcript-page-tag">P${item.period} · ${escapeHtml(pageLabel)}</span>
+            </header>
+            ${subtitleHtml}
+            ${audioHtml}
+            <div class="transcript-body">
+              ${blocksHtml}
+            </div>
+          </section>
+        `;
+      })
+      .join("");
+
+    lessonContainer.innerHTML = `
+      <article class="lesson-article">
+        <header class="lesson-hero">
+          <span class="lesson-code-pill lesson-code-pill--transcripts">${escapeHtml(res.badge || "Audio Transcripts")}</span>
+          <h1 class="lesson-title-en lesson-title-en--transcripts">${escapeHtml(res.titleEn)}</h1>
+          <p class="lesson-title-tet">${escapeHtml(res.titleTet)}</p>
+        </header>
+
+        <div class="transcript-tools">
+          <div class="transcript-period-bar" role="group" aria-label="Filter transcripts by Period">
+            <button type="button" class="transcript-filter-btn is-active" data-tr-filter="all" aria-pressed="true">All (${counts.all})</button>
+            <button type="button" class="transcript-filter-btn" data-tr-filter="1" aria-pressed="false">Period 1 (${counts[1]})</button>
+            <button type="button" class="transcript-filter-btn" data-tr-filter="2" aria-pressed="false">Period 2 (${counts[2]})</button>
+            <button type="button" class="transcript-filter-btn" data-tr-filter="3" aria-pressed="false">Period 3 (${counts[3]})</button>
+          </div>
+
+          <div class="wordlist-input-wrap transcript-search-wrap">
+            <svg class="wordlist-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="trSearchInput"
+              class="wordlist-search-input"
+              placeholder="Search code (1.9.2), topic, or word…"
+              aria-label="Search audio transcripts"
+              autocomplete="off"
+            >
+            <button type="button" id="trClearBtn" class="wordlist-clear-btn" aria-label="Clear search">✕</button>
+          </div>
+
+          <div id="trResultCount" class="transcript-result-count" aria-live="polite">
+            Showing all ${counts.all} transcripts
+          </div>
+        </div>
+
+        <div id="trEmptyState" class="transcript-empty" hidden>
+          No matching transcripts found. Try another activity code (like <strong>1.9.2</strong>) or keyword.
+        </div>
+
+        <div class="transcript-list" id="trList">
+          ${cardsHtml}
+        </div>
+      </article>
+    `;
+
+    initAudioPlayers();
+    initTranscriptFilters(items, options);
+  }
+
+  function initTranscriptFilters(items, options = null) {
+    const filterBtns = Array.from(lessonContainer.querySelectorAll("[data-tr-filter]"));
+    const searchInput = document.getElementById("trSearchInput");
+    const clearBtn = document.getElementById("trClearBtn");
+    const countEl = document.getElementById("trResultCount");
+    const emptyEl = document.getElementById("trEmptyState");
+    const cardEls = Array.from(lessonContainer.querySelectorAll(".transcript-card"));
+
+    if (!cardEls.length) return;
+
+    const searchIndex = items.map((item) => {
+      const textParts = [
+        item.code,
+        item.kind,
+        item.subtitle || "",
+        `period ${item.period}`,
+        `p${item.period}`,
+        ...(item.blocks || []).map((b) => `${b.speaker || ""} ${b.text || ""}`)
+      ];
+      return normalizeWord(textParts.join(" "));
+    });
+
+    let activePeriod = "all";
+
+    function applyFilter() {
+      const rawQuery = searchInput ? searchInput.value.trim() : "";
+      const normQuery = normalizeWord(rawQuery);
+      if (clearBtn) clearBtn.classList.toggle("is-visible", rawQuery.length > 0);
+
+      let visibleCount = 0;
+      cardEls.forEach((card, idx) => {
+        const matchesPeriod = activePeriod === "all" || card.dataset.trPeriod === activePeriod;
+        const matchesQuery = !normQuery || searchIndex[idx].includes(normQuery);
+        const show = matchesPeriod && matchesQuery;
+        card.hidden = !show;
+        if (show) visibleCount++;
+      });
+
+      if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      if (countEl) {
+        if (!normQuery && activePeriod === "all") {
+          countEl.textContent = `Showing all ${visibleCount} transcripts`;
+        } else if (!normQuery) {
+          countEl.textContent = `Showing ${visibleCount} transcripts in Period ${activePeriod}`;
+        } else {
+          const scope = activePeriod === "all" ? "" : ` in Period ${activePeriod}`;
+          countEl.textContent = `Showing ${visibleCount} match${visibleCount === 1 ? "" : "es"}${scope}`;
+        }
+      }
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activePeriod = btn.dataset.trFilter || "all";
+        filterBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        applyFilter();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilter);
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        if (searchInput) {
+          searchInput.value = "";
+          searchInput.focus();
+        }
+        applyFilter();
+      });
+    }
+
+    // If opened from an in-lesson link (e.g. 1.9.2), jump straight to that transcript card
+    if (options && options.transcriptCode) {
+      const targetSlug = `tr-${options.transcriptCode.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+      const targetCard = document.getElementById(targetSlug);
+      if (targetCard) {
+        requestAnimationFrame(() => {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          targetCard.classList.add("is-highlighted");
+          setTimeout(() => targetCard.classList.remove("is-highlighted"), 3000);
+        });
+      }
     }
   }
 
@@ -2796,6 +3018,49 @@
     }, 600);
   });
 
+  /* ------------------------------------------------------------------------
+     Light / Dark Theme Toggle
+     ------------------------------------------------------------------------ */
+  function applyTheme(theme, persist = true) {
+    const mode = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = mode;
+    const csMeta = document.getElementById("colorSchemeMeta");
+    if (csMeta) csMeta.content = mode;
+    const tcMeta = document.getElementById("themeColorMeta");
+    if (tcMeta) tcMeta.content = mode === "dark" ? "#0B162C" : "#12254A";
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      const active = btn.dataset.themeChoice === mode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, mode);
+      } catch (_) {
+        /* ignore */
+      }
+    }
+  }
+
+  function initThemeToggle() {
+    let saved = "light";
+    try {
+      saved = localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+    } catch (_) {
+      saved = "light";
+    }
+    applyTheme(saved, false);
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.themeChoice, true);
+      });
+    });
+  }
+
+  initThemeToggle();
   populatePeriods();
   applyRoute(parseInitialRoute(), true);
 })();

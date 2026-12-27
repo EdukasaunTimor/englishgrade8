@@ -17,8 +17,7 @@ window.STUDENT_BOOK_LESSONS["1-21"] = {
     "./images/vowels/black-cat.png",
     "./audio/K8-01-21-01_Vocabulary.mp3",
     "./audio/K8-01-21-02_Dialogue.mp3",
-    "./audio/K8-01-21-03_Practice.mp3",
-    "./audio/K8-01-21-04_Dialogue.mp3"
+    "./audio/K8-01-21-03_Practice.mp3"
   ],
   sections: [
     {
@@ -144,9 +143,9 @@ window.STUDENT_BOOK_LESSONS["1-21"] = {
       instructionEnHtml: "Listen <strong>again</strong>. Follow the path on the map with your <strong>finger</strong>.",
       instructionTetHtml: "Rona <strong>fali</strong>. Tuir dalan iha mapa ho <strong>liman-fuan</strong>.",
       audio: {
-        id: "K8-01-21-03",
-        title: "1.21.3 — Practice",
-        file: "./audio/K8-01-21-03_Practice.mp3"
+        id: "K8-01-21-02",
+        title: "1.21.2 — Dialogue (listen again)",
+        file: "./audio/K8-01-21-02_Dialogue.mp3"
       },
       bodyHtml: `
         <figure class="photo-frame" style="max-width:520px;margin:0 auto;background:#FFFFFF;padding:8px;">
@@ -163,9 +162,9 @@ window.STUDENT_BOOK_LESSONS["1-21"] = {
       instructionEn: "Listen to the directions. Then answer the questions.",
       instructionTet: "Rona diresaun sira. Tuirmai hatán pergunta sira.",
       audio: {
-        id: "K8-01-21-04",
-        title: "1.21.4 — Dialogue",
-        file: "./audio/K8-01-21-04_Dialogue.mp3"
+        id: "K8-01-21-03",
+        title: "1.21.4 — Practice",
+        file: "./audio/K8-01-21-03_Practice.mp3"
       },
       cardTitleEn: "Question: Where are you?",
       cardTitleTet: "Answer: I’m…",

@@ -56,7 +56,7 @@ window.STUDENT_BOOK_DATA = {
   /* Back-of-the-book Resources */
   resourceList: [
     { id: "english-sounds", titleEn: "English Alphabet and Sounds", titleTet: "Alfabetu no Son Inglés", pages: "184–185", ready: true },
-    { id: "audio-transcripts", titleEn: "Audio Transcripts", titleTet: "Testu Audio", pages: "186–198", ready: false },
+    { id: "audio-transcripts", titleEn: "Audio Transcripts", titleTet: "Testu Audio", pages: "186–198", ready: true },
     { id: "numbers", titleEn: "Numbers", titleTet: "Númeru sira", pages: "211", ready: true },
     { id: "word-list-en-tet", titleEn: "Word List: English → Tetun", titleTet: "Lista Liafuan: Inglés → Tetun", pages: "212–224", ready: true },
     { id: "word-list-tet-en", titleEn: "Word List: Tetun → English", titleTet: "Lista Liafuan: Tetun → Inglés", pages: "225–235", ready: true }
@@ -154,6 +154,17 @@ window.STUDENT_BOOK_DATA = {
         { upper: "X", lower: "x", phrase: "red pepper, X", slug: "red-pepper" },
         { upper: "Y", lower: "y", phrase: "white tie, Y", slug: "white-tie" },
         { upper: "Z", lower: "z", phrase: "green tea, Z", slug: "green-tea" }
+      ]
+    },
+    "audio-transcripts": {
+      id: "audio-transcripts",
+      type: "transcripts",
+      badge: "Audio Transcripts",
+      pages: "186–198",
+      titleEn: "Audio Transcripts",
+      titleTet: "Testu Audio",
+      offlineAssets: [
+        "./lessons/audio-transcripts.js"
       ]
     },
     "numbers": {

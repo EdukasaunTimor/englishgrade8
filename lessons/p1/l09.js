@@ -70,6 +70,7 @@ window.STUDENT_BOOK_LESSONS["1-9"] = {
       reference: {
         folderLabel: "Audio Transcript",
         resourceId: "audio-transcripts",
+        transcriptCode: "1.9.2",
         en: "Go to Audio Transcripts",
         tet: "Bá Testu Áudiu"
       }

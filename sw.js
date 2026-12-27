@@ -4,8 +4,8 @@
    - Cache-First for immutable media (images & audio) to save mobile data
    ========================================================================== */
 
-const SHELL_CACHE = "edukasaun-studentbook-shell-v9";
-const RUNTIME_CACHE = "edukasaun-studentbook-runtime-v9";
+const SHELL_CACHE = "edukasaun-studentbook-shell-v11";
+const RUNTIME_CACHE = "edukasaun-studentbook-runtime-v11";
 const MEDIA_CACHE = "edukasaun-studentbook-media-v2";
 
 const SHELL_ASSETS = [
@@ -14,6 +14,7 @@ const SHELL_ASSETS = [
   "./styles.css",
   "./app.js",
   "./lessons/catalog.js",
+  "./lessons/audio-transcripts.js",
   "./lessons/wordlist-en-tet.js",
   "./lessons/wordlist-tet-en.js",
   "./manifest.json?v=2",

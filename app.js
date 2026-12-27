@@ -8,7 +8,7 @@
   const DATA = window.STUDENT_BOOK_DATA;
   window.STUDENT_BOOK_LESSONS = window.STUDENT_BOOK_LESSONS || {};
   const MEDIA_CACHE_NAME = "edukasaun-studentbook-media-v2";
-  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v11";
+  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v12";
   const STORAGE_KEY = "et_studentbook_last_lesson";
   const THEME_STORAGE_KEY = "et_studentbook_theme";
   const loadedScriptPromises = new Map();
@@ -1382,8 +1382,9 @@
     }
 
     const isUnit2 = period === 1 && Number(lessonNum) >= 13 && Number(lessonNum) <= 21;
-    const pillMod = period === 2 ? "lesson-code-pill--p2" : period === 3 ? "lesson-code-pill--p3" : isUnit2 ? "lesson-code-pill--u2" : "";
-    const titleMod = isUnit2 ? "lesson-title-en--u2" : "";
+    const isReview = period === 1 && Number(lessonNum) >= 25 && Number(lessonNum) <= 30;
+    const pillMod = period === 2 ? "lesson-code-pill--p2" : period === 3 ? "lesson-code-pill--p3" : isReview ? "lesson-code-pill--review" : isUnit2 ? "lesson-code-pill--u2" : "";
+    const titleMod = isReview ? "lesson-title-en--review" : isUnit2 ? "lesson-title-en--u2" : "";
     const sectionsHtml = lesson.sections
       .map((sec) => {
         if (sec.type === "dialogue") return renderDialogueSection(sec);
@@ -1416,9 +1417,123 @@
 
     initAudioPlayers();
     initPracticeCards();
+    initSortExercises();
     initResourceLinks();
     initPromiseChips();
     initIdCards();
+  }
+
+  function initSortExercises() {
+    lessonContainer.querySelectorAll(".sort-exercise").forEach((box) => {
+      const bank = box.querySelector(".sort-bank");
+      const chips = Array.from(box.querySelectorAll(".sort-chip"));
+      const buckets = Array.from(box.querySelectorAll(".sort-bucket"));
+      const checkBtn = box.querySelector(".sort-check-btn");
+      const resetBtn = box.querySelector(".sort-reset-btn");
+      const feedbackEl = box.querySelector(".sort-feedback");
+      if (!bank || !chips.length || !buckets.length) return;
+
+      let selectedChip = null;
+
+      function clearFeedback() {
+        if (feedbackEl) {
+          feedbackEl.textContent = "";
+          feedbackEl.className = "practice-feedback sort-feedback";
+        }
+        box.querySelectorAll(".sort-placed").forEach((el) => {
+          el.classList.remove("is-correct", "is-wrong");
+        });
+      }
+
+      function selectChip(chip) {
+        chips.forEach((c) => c.classList.remove("is-selected"));
+        selectedChip = chip;
+        if (selectedChip) selectedChip.classList.add("is-selected");
+      }
+
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          if (chip.disabled) return;
+          clearFeedback();
+          selectChip(selectedChip === chip ? null : chip);
+        });
+      });
+
+      function placeIntoBucket(bucket) {
+        if (!selectedChip || selectedChip.disabled) return;
+        clearFeedback();
+        const chip = selectedChip;
+        const list = bucket.querySelector(".sort-bucket-list");
+        const li = document.createElement("li");
+        li.className = "sort-placed";
+        li.dataset.word = chip.dataset.word;
+        li.dataset.expectedCat = chip.dataset.cat;
+        li.dataset.placedCat = bucket.dataset.bucket;
+        li.innerHTML = `<button type="button" class="sort-placed-btn">${escapeHtml(chip.dataset.word)} <span aria-hidden="true">×</span></button>`;
+        li.querySelector("button").addEventListener("click", (e) => {
+          e.stopPropagation();
+          clearFeedback();
+          li.remove();
+          chip.disabled = false;
+          chip.classList.remove("is-used");
+        });
+        list.appendChild(li);
+        chip.disabled = true;
+        chip.classList.remove("is-selected");
+        chip.classList.add("is-used");
+        selectedChip = null;
+      }
+
+      buckets.forEach((bucket) => {
+        bucket.addEventListener("click", () => placeIntoBucket(bucket));
+        bucket.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            placeIntoBucket(bucket);
+          }
+        });
+      });
+
+      if (checkBtn) {
+        checkBtn.addEventListener("click", () => {
+          clearFeedback();
+          const placed = Array.from(box.querySelectorAll(".sort-placed:not(.sort-placed--example)"));
+          const unplaced = chips.filter((c) => !c.disabled).length;
+          let wrongCount = 0;
+          placed.forEach((li) => {
+            if (li.dataset.expectedCat === li.dataset.placedCat) {
+              li.classList.add("is-correct");
+            } else {
+              li.classList.add("is-wrong");
+              wrongCount++;
+            }
+          });
+          if (!feedbackEl) return;
+          if (unplaced > 0) {
+            feedbackEl.classList.add("practice-feedback--warn");
+            feedbackEl.innerHTML = `Sort all words first (${unplaced} left). <span class="practice-feedback-tet">Fahe liafuan hotu uluk.</span>`;
+          } else if (wrongCount === 0) {
+            feedbackEl.classList.add("practice-feedback--ok");
+            feedbackEl.innerHTML = `Great job! All words sorted correctly! <span class="practice-feedback-tet">Di’ak tebes!</span>`;
+          } else {
+            feedbackEl.classList.add("practice-feedback--warn");
+            feedbackEl.innerHTML = `Tap any red word to move it to the other column. <span class="practice-feedback-tet">Koko fali!</span>`;
+          }
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          clearFeedback();
+          box.querySelectorAll(".sort-placed:not(.sort-placed--example)").forEach((li) => li.remove());
+          chips.forEach((c) => {
+            c.disabled = false;
+            c.classList.remove("is-used", "is-selected");
+          });
+          selectedChip = null;
+        });
+      }
+    });
   }
 
   function initIdCards() {
@@ -1504,10 +1619,12 @@
           <section class="lesson-section" aria-labelledby="act-${act.id}">
             ${renderSectionHeader(act.labelEn, act.labelTet)}
             ${act.instructionEnHtml ? renderInstructionRow(act.icons, act.instructionEnHtml, act.instructionTetHtml || "") : ""}
+            ${renderAudioPlayer(act.audio)}
             ${leadLinesHtml}
             ${bubblesHtml}
             ${subTasksHtml}
             ${tableHtml}
+            ${act.bodyHtml || ""}
             ${photoHtml}
             ${closingHtml}
           </section>
@@ -1671,6 +1788,8 @@
         if (tetPane) tetPane.hidden = lang !== "tet";
       });
     });
+
+    initAudioPlayers();
   }
 
   function initResourceLinks() {

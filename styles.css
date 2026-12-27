@@ -4016,3 +4016,742 @@ html[data-theme="dark"] .tap-blank.is-wrong {
   border-color: #EF4444;
   color: #FECACA;
 }
+
+/* ==========================================================================
+   Period 1 Assessment 2 & Review Lessons (L22–30)
+   ========================================================================== */
+
+.lesson-code-pill--review {
+  background-color: #6B8E67;
+}
+
+.lesson-title-en--review {
+  color: #4D7249;
+}
+
+html[data-theme="dark"] .lesson-title-en--review {
+  color: #A7D7A2;
+}
+
+/* Survey Tool & Tally Table (A2) */
+.survey-tool-card {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 18px 16px;
+  background-color: #FFFFFF;
+  border: 2px solid #599E3D;
+  border-top: 8px solid #599E3D;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.survey-tool-intro {
+  text-align: center;
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+}
+
+.survey-tool-intro p {
+  margin: 0 0 8px;
+}
+
+.survey-tool-intro em {
+  color: var(--text-tetun);
+  font-size: 0.9rem;
+}
+
+.survey-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.survey-table td {
+  border: 1.5px solid #94A3B8;
+  padding: 7px 9px;
+  vertical-align: middle;
+}
+
+.survey-q-cell em {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-tetun);
+  margin-top: 2px;
+}
+
+.survey-opt-cell {
+  white-space: nowrap;
+  font-weight: 600;
+  width: 24%;
+}
+
+.survey-tally-cell {
+  width: 16%;
+  text-align: center;
+}
+
+.survey-example-wrap {
+  max-width: 680px;
+  margin: 12px auto 0;
+  padding: 12px;
+  background-color: #F1F5F9;
+  border: 1.5px solid #CBD5E1;
+  border-radius: var(--radius-md);
+}
+
+.survey-example-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #475569;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.survey-table--example {
+  background-color: #FFFFFF;
+}
+
+.survey-tally-marks {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--brand-navy);
+}
+
+.tally-five {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+/* Comic Story Panels (L25 & L28) */
+.story-banner {
+  max-width: 360px;
+  margin: 4px auto 16px;
+  padding: 8px 18px;
+  border-radius: 16px;
+  background-color: var(--dialogue-bg);
+  border: 2px solid var(--dialogue-border);
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.story-comic-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.story-panel {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.story-panel img {
+  width: 100%;
+  max-width: 340px;
+  border-radius: 14px;
+  box-shadow: var(--shadow-photo);
+}
+
+.story-panel--wide img {
+  max-width: 520px;
+}
+
+.story-panel figcaption {
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+/* Notebook Example & Circled Words (L25, L27, L29) */
+.notebook-example-card {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #FDFBF0;
+  border: 1.5px solid #D9D2B6;
+  border-left: 5px solid #E58C8A;
+  border-radius: var(--radius-md);
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.notebook-example-card p {
+  margin: 0 0 4px;
+}
+
+.notebook-example-title {
+  font-weight: 800;
+  text-decoration: underline;
+  margin-bottom: 6px;
+}
+
+.circled-word {
+  display: inline-block;
+  padding: 0 7px;
+  border: 2px solid #2563EB;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #1D4ED8;
+  line-height: 1.3;
+}
+
+/* Review Language Focus Cards & Vowel Grids (L26) */
+.lang-focus-card--green {
+  background-color: #EBF7EE;
+  border: 2px solid #2E8B57;
+}
+
+.review-vowel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.review-vowel-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.review-vowel-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.review-vowel-word {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.review-vowel-tet {
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--text-tetun);
+}
+
+.game-callout-box {
+  padding: 16px;
+  background-color: #F8FAFC;
+  border: 1.5px solid #DCE4EE;
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.game-callout-text {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Interview Table (L26) */
+.interview-table-scroll {
+  overflow-x: auto;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.interview-table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  background-color: #FDFBF0;
+  border: 1.5px solid #94A3B8;
+  font-size: 0.9rem;
+}
+
+.interview-table th,
+.interview-table td {
+  border: 1px solid #94A3B8;
+  padding: 7px 8px;
+  text-align: center;
+}
+
+.interview-table th {
+  background-color: #EFEAD6;
+  color: var(--brand-navy);
+  font-weight: 800;
+}
+
+.interview-q-row td {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.interview-cell-input {
+  width: 100%;
+  min-width: 72px;
+  padding: 5px 6px;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+/* Interactive Word Sorter (L27) */
+.sort-exercise {
+  max-width: 640px;
+  margin: 16px auto 0;
+  padding: 16px;
+  background-color: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: var(--radius-lg);
+}
+
+.sort-prompt {
+  text-align: center;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.sort-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sort-chip.is-selected {
+  background-color: var(--brand-navy);
+  border-color: var(--brand-navy);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(18, 37, 74, 0.2);
+}
+
+.sort-buckets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sort-bucket {
+  min-height: 150px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 2px dashed;
+  cursor: pointer;
+}
+
+.sort-bucket--verbs {
+  background-color: #F8EEF7;
+  border-color: #C799C3;
+}
+
+.sort-bucket--nouns {
+  background-color: #FDF0E6;
+  border-color: #E2A985;
+}
+
+.sort-bucket-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+  text-decoration: underline;
+}
+
+.sort-bucket-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.sort-placed--example {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.25);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.sort-placed-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #94A3B8;
+  background-color: #FFFFFF;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sort-placed.is-correct .sort-placed-btn {
+  background-color: #DCFCE7;
+  border-color: #15803D;
+  color: #166534;
+}
+
+.sort-placed.is-wrong .sort-placed-btn {
+  background-color: #FEE2E2;
+  border-color: #DC2626;
+  color: #991B1B;
+}
+
+/* Classroom Icons Prompt & Math Words (L27) */
+.classroom-prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.classroom-prompt-text {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.classroom-mini-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.classroom-mini-icons img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  padding: 3px;
+  border: 1px solid #E2E8F0;
+}
+
+.math-words-card {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 16px 14px;
+  background-color: #FFEEDD;
+  border: 2px solid #E58C4E;
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.math-words-title {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+  text-decoration: underline;
+}
+
+.math-words-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px 8px;
+}
+
+.math-word-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.math-symbol {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--brand-navy);
+  line-height: 1;
+}
+
+.math-word-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Feelings Strip & Charades (L29) */
+.feelings-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 560px;
+  margin: 12px auto 0;
+}
+
+.feelings-strip img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.charades-options {
+  max-width: 620px;
+  margin: 12px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.charades-option-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.charades-option-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-card);
+}
+
+.charades-option-box--a {
+  background-color: #FAF3E3;
+  border: 1.5px solid #E2D2B0;
+}
+
+.charades-option-box--b {
+  background-color: #EDF2F7;
+  border: 1.5px solid #CBD5E1;
+}
+
+.charades-option-box em {
+  color: var(--text-tetun);
+  font-size: 0.9rem;
+}
+
+.charades-art {
+  max-width: 240px;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+.good-bad-emojis {
+  text-align: center;
+  font-size: 2.2rem;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+/* Vocabulary Games & Reflection (L30) */
+.game-steps-card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: #F8FAFC;
+  border: 1.5px solid #DCE4EE;
+  border-radius: var(--radius-md);
+}
+
+.game-steps-heading {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.game-steps-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-steps-list ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.game-rule-callout {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: #FFF9DF;
+  border: 1px solid #EAC95B;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.reflection-mindmap {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.reflection-cloud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 34px;
+  border-radius: 999px;
+  background-color: #F0F7FF;
+  border: 3px solid #60A5FA;
+  color: #BE185D;
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.25;
+  box-shadow: var(--shadow-card);
+}
+
+.lesson-footnotes {
+  list-style: none;
+  max-width: 640px;
+  margin: 16px auto 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+@media (min-width: 680px) {
+  .story-comic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .story-panel--wide {
+    grid-column: 1 / -1;
+  }
+
+  .review-vowel-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .charades-option-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Dark Mode Overrides for A2 & Review Lessons */
+html[data-theme="dark"] .survey-tool-card,
+html[data-theme="dark"] .survey-table--example,
+html[data-theme="dark"] .game-callout-box,
+html[data-theme="dark"] .sort-exercise,
+html[data-theme="dark"] .game-steps-card {
+  background-color: #1E293B;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+
+html[data-theme="dark"] .survey-example-wrap {
+  background-color: #162033;
+  border-color: #283548;
+}
+
+html[data-theme="dark"] .survey-table td,
+html[data-theme="dark"] .interview-table td,
+html[data-theme="dark"] .interview-table th {
+  border-color: #334155;
+}
+
+html[data-theme="dark"] .survey-tally-marks,
+html[data-theme="dark"] .story-banner,
+html[data-theme="dark"] .review-vowel-word,
+html[data-theme="dark"] .sort-bucket-title,
+html[data-theme="dark"] .math-words-title,
+html[data-theme="dark"] .math-symbol,
+html[data-theme="dark"] .game-steps-heading,
+html[data-theme="dark"] .interview-table th {
+  color: #E2E8F0;
+}
+
+html[data-theme="dark"] .notebook-example-card,
+html[data-theme="dark"] .interview-table {
+  background-color: #1F2430;
+  border-color: #3B4457;
+  color: #F1F5F9;
+}
+
+html[data-theme="dark"] .interview-table th {
+  background-color: #283142;
+}
+
+html[data-theme="dark"] .interview-cell-input {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+
+html[data-theme="dark"] .lang-focus-card--green {
+  background-color: #142B22;
+  border-color: #2E8B57;
+}
+
+html[data-theme="dark"] .math-words-card {
+  background-color: #2E1F14;
+  border-color: #B4652E;
+}
+
+html[data-theme="dark"] .sort-bucket--verbs {
+  background-color: #2A1D2C;
+  border-color: #8A5B87;
+}
+
+html[data-theme="dark"] .sort-bucket--nouns {
+  background-color: #2C2017;
+  border-color: #9C6B49;
+}
+
+html[data-theme="dark"] .sort-placed-btn {
+  background-color: #1E293B;
+  border-color: #475569;
+  color: #F1F5F9;
+}
+
+html[data-theme="dark"] .charades-option-box--a {
+  background-color: #292318;
+  border-color: #6B5B3E;
+}
+
+html[data-theme="dark"] .charades-option-box--b {
+  background-color: #1E293B;
+  border-color: #334155;
+}
+
+html[data-theme="dark"] .game-rule-callout {
+  background-color: #2A2512;
+  border-color: #8B6F20;
+}
+
+html[data-theme="dark"] .reflection-cloud {
+  background-color: #16253A;
+  border-color: #60A5FA;
+  color: #F472B6;
+}
+
+html[data-theme="dark"] .circled-word {
+  border-color: #60A5FA;
+  color: #93C5FD;
+}

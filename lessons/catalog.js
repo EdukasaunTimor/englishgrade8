@@ -46,6 +46,13 @@ window.STUDENT_BOOK_DATA = {
     "1-19": { titleEn: "How are you feeling?", titleTet: "Ó sente oinsá?", pages: "38–39", file: "./lessons/p1/l19.js", ready: true },
     "1-20": { titleEn: "Command and Control", titleTet: "Komanda no Kontrola", pages: "40–41", file: "./lessons/p1/l20.js", ready: true },
     "1-21": { titleEn: "Where’s the Market?", titleTet: "Merkadu iha ne’ebé?", pages: "42–43", file: "./lessons/p1/l21.js", ready: true },
+    "1-22-24": { titleEn: "Assessment 2: English in My Community", dropdownLabel: "L22–24 (A2): English in My Community", titleTet: "Avaliasaun 2: Inglés iha Ha’u-nia Komunidade", pages: "44–49", file: "./lessons/p1/a02.js", ready: true },
+    "1-25": { titleEn: "Review 1: The New Student", titleTet: "Revizaun 1: Estudante Foun", pages: "50–51", file: "./lessons/p1/l25.js", ready: true },
+    "1-26": { titleEn: "Review 2: Personal Information", titleTet: "Revizaun 2: Informasaun Pesoál", pages: "52–53", file: "./lessons/p1/l26.js", ready: true },
+    "1-27": { titleEn: "Review 3: The Classroom and Numbers", titleTet: "Revizaun 3: Sala-aula no Númeru", pages: "54–55", file: "./lessons/p1/l27.js", ready: true },
+    "1-28": { titleEn: "Review 4: Tom is Lost", titleTet: "Revizaun 4: Tom Lakon", pages: "56–57", file: "./lessons/p1/l28.js", ready: true },
+    "1-29": { titleEn: "Review 5: Feelings", titleTet: "Revizaun 5: Sentimentu sira", pages: "58–59", file: "./lessons/p1/l29.js", ready: true },
+    "1-30": { titleEn: "Review 6: Vocabulary Games and Reflection", titleTet: "Revizaun 6: Jogu Vokabuláriu ho Reflesaun", pages: "60–61", file: "./lessons/p1/l30.js", ready: true },
     "2-1": { titleEn: "What is it?", titleTet: "Saida mak ne’e?", pages: "64–65", ready: false },
     "2-2": { titleEn: "It's a pencil. It's an eraser.", titleTet: "Ne’e mak lapis ida. Ne’e mak apagadór ida.", pages: "66–67", ready: false }
   },

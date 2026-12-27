@@ -1,0 +1,8 @@
+# Raw textbook PDF source (too large for GitHub / not deployed to PWA)
+source/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

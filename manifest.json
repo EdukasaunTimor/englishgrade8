@@ -1,0 +1,17 @@
+{
+  "name": "English Grade 8 - Student Book",
+  "short_name": "English Grade 8 - Student Book",
+  "description": "Interactive mobile-first English Student Book with inline audio for Edukasaun Timor.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#12254A",
+  "icons": [
+    {
+      "src": "./images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

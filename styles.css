@@ -1800,6 +1800,401 @@ img {
   }
 }
 
+/* ==========================================================================
+   Unit 2 Templates (P1 L13–L21): Unit 2 Green, Language Focus, ID Cards,
+   Shapes/Directions SVGs, Multi-Dialogue, Speaker C
+   ========================================================================== */
+
+.lesson-code-pill--u2 {
+  background-color: #3F834F;
+}
+
+.lesson-title-en--u2 {
+  color: #2E6B3E;
+}
+
+.speaker-badge--c {
+  background-color: #C78CD8;
+  color: #182230;
+}
+
+.dialogue-divider {
+  border: none;
+  border-top: 2px dotted #E2B93B;
+  margin: 12px 0;
+}
+
+.dialogue-footnotes {
+  margin: 14px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #EBD480;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dialogue-footnotes em {
+  color: var(--text-tetun);
+}
+
+/* Green Language Focus Cards */
+.lang-focus-card {
+  background-color: #EBF7EE;
+  border: 2px solid #2E8B57;
+  border-radius: var(--radius-lg);
+  padding: 16px 14px;
+  box-shadow: var(--shadow-card);
+  max-width: 720px;
+  margin: 0 auto 14px;
+}
+
+.lang-focus-heading {
+  margin: 0 0 2px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lang-focus-sub {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--text-tetun);
+}
+
+.lf-table {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 12px;
+  border-collapse: collapse;
+  background-color: #FFFFFF;
+  border: 1.5px solid #2E8B57;
+  font-size: 0.96rem;
+}
+
+.lf-table th {
+  background-color: #CBE7D3;
+  color: var(--text-primary);
+  font-weight: 700;
+  padding: 9px 10px;
+  border: 1px solid #2E8B57;
+  text-align: center;
+}
+
+.lf-table td {
+  padding: 9px 10px;
+  border: 1px solid #88B898;
+  text-align: center;
+}
+
+.pronoun-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pronoun-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 8px 6px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+}
+
+.pronoun-tile img.pronoun-photo {
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.pronoun-tile img.pronoun-photo--contain {
+  object-fit: contain;
+  background: #FFEEDD;
+  padding: 4px;
+}
+
+.pronoun-word-big {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.pronoun-vowel-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+/* Interactive Reveal ID Cards (1.14.1) */
+.id-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  max-width: 640px;
+  margin: 16px auto 0;
+}
+
+.id-card-box {
+  background-color: #FCE9DF;
+  border: 2px solid #94A3B8;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.id-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.id-card-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.id-reveal-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--brand-navy);
+  background-color: var(--brand-navy);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.id-reveal-btn.is-shown {
+  background-color: #FFFFFF;
+  color: var(--brand-navy);
+}
+
+.id-card-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.id-card-photo {
+  width: 86px;
+  height: 86px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid #94A3B8;
+  flex-shrink: 0;
+}
+
+.id-card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.94rem;
+}
+
+.id-field-val {
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.id-field-hidden {
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+}
+
+.id-field-tet {
+  display: block;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text-tetun);
+}
+
+/* Horizontal Sounds Rows (1.14.3) */
+.sounds-rows {
+  max-width: 600px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.sounds-row-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background-color: #FFFFFF;
+}
+
+/* Shapes & Sizes / Directions SVG Cards (1.20.2, 1.21.1) */
+.shapes-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+  padding: 12px 4px;
+}
+
+.shapes-row + .shapes-row {
+  border-top: 1.5px dotted #D99B6C;
+}
+
+.shape-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.shape-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.directions-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  background-color: #FFFFFF;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.directions-phrases {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dotted #E0A070;
+}
+
+.directions-signs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 8px;
+  text-align: center;
+}
+
+.direction-sign-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Feeling Thumbnails (1.19.2) */
+.practice-thumb--feeling {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #FFFFFF;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(18, 37, 74, 0.14);
+}
+
+/* Mind Map Starter Bubble (1.19.1) */
+.mindmap-starter {
+  max-width: 460px;
+  margin: 14px auto;
+  padding: 18px 14px;
+  text-align: center;
+  border: 2px dashed #C084B7;
+  border-radius: 28px;
+  background-color: #FDF7FC;
+}
+
+.mindmap-starter-center {
+  font-weight: 800;
+  color: #9D174D;
+  font-size: 1rem;
+}
+
+.mindmap-starter-branch {
+  margin-top: 8px;
+  font-size: 0.94rem;
+  color: #BE185D;
+  font-style: italic;
+}
+
+/* Translate Mini Table (1.16.3, 1.18.3) */
+.translate-table-scroll {
+  overflow-x: auto;
+}
+
+.translate-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #FFFFFF;
+  border: 1.5px solid #334155;
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.translate-table th,
+.translate-table td {
+  padding: 8px 6px;
+  border: 1px solid #64748B;
+}
+
+.translate-table th {
+  background-color: #F1F5F9;
+  font-weight: 700;
+}
+
+@media (min-width: 640px) {
+  .pronoun-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pronoun-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .id-cards-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sounds-rows {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .directions-layout {
+    grid-template-columns: 185px 1fr;
+    align-items: center;
+  }
+
+  .directions-phrases {
+    padding-bottom: 0;
+    padding-right: 14px;
+    border-bottom: none;
+    border-right: 1.5px dotted #E0A070;
+  }
+}
+
 .resource-intro {
   margin: 4px auto 0;
   max-width: 540px;

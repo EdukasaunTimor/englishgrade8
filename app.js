@@ -8,7 +8,7 @@
   const DATA = window.STUDENT_BOOK_DATA;
   window.STUDENT_BOOK_LESSONS = window.STUDENT_BOOK_LESSONS || {};
   const MEDIA_CACHE_NAME = "edukasaun-studentbook-media-v2";
-  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v8";
+  const RUNTIME_CACHE_NAME = "edukasaun-studentbook-runtime-v9";
   const STORAGE_KEY = "et_studentbook_last_lesson";
   const loadedScriptPromises = new Map();
 
@@ -356,8 +356,21 @@
   }
 
   function renderDialogueSection(sec) {
-    const linesHtml = sec.lines
+    const linesHtml = (sec.lines || [])
       .map((line) => {
+        if (line.divider) {
+          return `<li><hr class="dialogue-divider"></li>`;
+        }
+        if (line.plain) {
+          return `
+            <li class="dialogue-line">
+              <div class="line-text">
+                <span class="line-en">${line.enHtml || escapeHtml(line.en || "")}</span>
+                ${line.tet || line.tetHtml ? `<span class="line-tet">${line.tetHtml || escapeHtml(line.tet)}</span>` : ""}
+              </div>
+            </li>
+          `;
+        }
         if (line.role !== undefined) {
           return `
             <li class="dialogue-line dialogue-line--named">
@@ -369,7 +382,8 @@
             </li>
           `;
         }
-        const badgeClass = line.speaker === "A" ? "speaker-badge--a" : "speaker-badge--b";
+        const badgeClass =
+          line.speaker === "A" ? "speaker-badge--a" : line.speaker === "C" ? "speaker-badge--c" : "speaker-badge--b";
         const speakerCol = line.showPersonLabel
           ? `<div class="speaker-col speaker-col--named">
                <div class="speaker-prefix">
@@ -410,24 +424,56 @@
          </div>`
       : "";
 
+    const footnotesHtml = sec.footnotes
+      ? `<ul class="dialogue-footnotes">${sec.footnotes.map((fn) => `<li>${fn}</li>`).join("")}</ul>`
+      : "";
+
     const cardBlock = `
       <div class="dialogue-col">
         <div class="dialogue-card">
           ${cardHeaderHtml}
           <ul class="dialogue-lines">${linesHtml}</ul>
+          ${footnotesHtml}
         </div>
         ${notebookHtml}
       </div>
     `;
 
-    const bodyHtml = sec.photo
-      ? `<div class="split-grid ${sec.photoFirst ? "split-grid--photo-first" : ""}">
+    let bodyHtml = "";
+    if (sec.multiDialogues) {
+      bodyHtml = sec.multiDialogues
+        .map((sub) => {
+          const subLines = sub.lines
+            .map((line) => {
+              const bc = line.speaker === "A" ? "speaker-badge--a" : line.speaker === "C" ? "speaker-badge--c" : "speaker-badge--b";
+              return `
+                <li class="dialogue-line">
+                  <div class="speaker-col"><span class="speaker-badge ${bc}">${escapeHtml(line.speaker)}</span></div>
+                  <div class="line-text"><span class="line-en">${line.enHtml || escapeHtml(line.en || "")}</span></div>
+                </li>
+              `;
+            })
+            .join("");
+          return `
+            <div class="split-grid split-grid--photo-first" style="margin-bottom:16px;">
+              <div class="dialogue-card"><ul class="dialogue-lines">${subLines}</ul></div>
+              <figure class="photo-frame"><img src="${escapeHtml(sub.photo.src)}" alt="${escapeHtml(sub.photo.alt)}" loading="lazy"></figure>
+            </div>
+          `;
+        })
+        .join("");
+    } else if (sec.photo) {
+      bodyHtml = `<div class="split-grid ${sec.photoFirst ? "split-grid--photo-first" : ""}">
            ${cardBlock}
            <figure class="photo-frame">
              <img src="${escapeHtml(sec.photo.src)}" alt="${escapeHtml(sec.photo.alt)}" loading="lazy">
            </figure>
-         </div>`
-      : `<div style="max-width:600px;margin:0 auto;">${cardBlock}</div>`;
+         </div>`;
+    } else {
+      bodyHtml = `<div style="max-width:600px;margin:0 auto;">${cardBlock}</div>`;
+    }
+
+    const followUpHtml = sec.followUpPractice ? renderPracticeCardOnly(sec.followUpPractice) : "";
 
     return `
       <section class="lesson-section" aria-labelledby="sec-${sec.id}">
@@ -435,8 +481,14 @@
         ${renderInstructionRow(sec.icons, sec.instructionEnHtml || escapeHtml(sec.instructionEn || ""), sec.instructionTetHtml || escapeHtml(sec.instructionTet || ""))}
         ${renderAudioPlayer(sec.audio)}
         ${bodyHtml}
+        ${followUpHtml}
       </section>
     `;
+  }
+
+  function renderPracticeCardOnly(sub) {
+    const wrapped = renderPracticeSection({ ...sub, _bare: true });
+    return `<div style="margin-top:18px;">${wrapped}</div>`;
   }
 
   function renderPracticeSection(sec) {
@@ -518,6 +570,10 @@
           </div>
         </div>
       `;
+    } else if (sec.mode === "groups") {
+      cardsHtml = (sec.groups || [])
+        .map((grp, gi) => renderPracticeSection({ ...grp, id: `${sec.id}-g${gi}`, _bareCard: true }))
+        .join("");
     } else if (sec.mode === "tables") {
       cardsHtml = (sec.tables || [])
         .map((tbl, ti) => {
@@ -598,7 +654,7 @@
         .map((q, idx) => {
           let visualHtml = "";
           if (q.thumb) {
-            visualHtml = `<img src="${escapeHtml(q.thumb)}" alt="" class="practice-thumb" width="44" height="44" loading="lazy">`;
+            visualHtml = `<img src="${escapeHtml(q.thumb)}" alt="" class="practice-thumb ${q.thumbFeeling ? "practice-thumb--feeling" : ""}" width="44" height="44" loading="lazy">`;
           } else if (q.icon) {
             visualHtml = `<span class="activity-icon">${ICONS[q.icon] || ""}</span>`;
           } else if (q.swatch) {
@@ -661,13 +717,14 @@
         : "";
 
       const cardInner = `
-        <div class="practice-card" data-practice-id="${escapeHtml(sec.id)}">
+        <div class="practice-card" data-practice-id="${escapeHtml(sec.id)}" data-reusable-chips="${sec.reusableChips ? "true" : "false"}" style="${sec._bareCard ? "margin-bottom:16px;" : ""}">
           ${cardHeaderHtml}
           ${wordBankHtml}
           <ol class="practice-list ${hasVisual ? "practice-list--unnumbered" : ""}">${questionsHtml}</ol>
           ${actionsHtml}
         </div>
       `;
+      if (sec._bareCard) return cardInner;
 
       if (sec.grammarBox) {
         cardsHtml = `
@@ -697,6 +754,13 @@
            ${renderAudioPlayer(sec.audioAfter)}
          </div>`
       : "";
+
+    if (sec._bare) {
+      return `
+        ${sec.instructionEn ? renderInstructionRow(sec.icons, sec.instructionEnHtml || escapeHtml(sec.instructionEn), sec.instructionTetHtml || escapeHtml(sec.instructionTet || "")) : ""}
+        ${cardsHtml}
+      `;
+    }
 
     return `
       <section class="lesson-section" aria-labelledby="sec-${sec.id}">
@@ -760,22 +824,34 @@
   }
 
   function renderVocabGridSection(sec) {
-    const gridMod = sec.imageStyle === "photo" ? "vocab-grid--photo" : sec.imageStyle === "square" ? "vocab-grid--square" : "vocab-grid--cutout";
-    const itemsHtml = (sec.items || [])
-      .map((it) => {
-        const vowelsHtml = (it.vowels || [])
-          .map((slug) => `<img src="./images/vowels/${escapeHtml(slug)}.png" alt="${escapeHtml(slug.replace(/-/g, " "))} vowel" class="vowel-dot-img" width="24" height="24" loading="lazy">`)
-          .join("");
-        const vowelRow = vowelsHtml ? `<div class="vowel-dot-row">${vowelsHtml}</div>` : "";
-        return `
-          <div class="vocab-grid-item">
-            <img src="${escapeHtml(it.img)}" alt="${escapeHtml(it.alt || it.enPlain || "")}" class="vocab-grid-img" loading="lazy">
-            ${sec.vowelsBelowWord ? `<span class="vocab-grid-en">${it.enHtml || escapeHtml(it.enPlain)}</span>${vowelRow}` : `${vowelRow}<span class="vocab-grid-en">${it.enHtml || escapeHtml(it.enPlain)}</span>`}
-            ${it.tet ? `<span class="vocab-grid-tet">${escapeHtml(it.tet)}</span>` : ""}
-          </div>
-        `;
-      })
-      .join("");
+    function renderOneCard(cardObj) {
+      const gridMod = cardObj.imageStyle === "photo" ? "vocab-grid--photo" : cardObj.imageStyle === "square" ? "vocab-grid--square" : "vocab-grid--cutout";
+      const itemsHtml = (cardObj.items || [])
+        .map((it) => {
+          const vowelsHtml = (it.vowels || [])
+            .map((slug) => `<img src="./images/vowels/${escapeHtml(slug)}.png" alt="${escapeHtml(slug.replace(/-/g, " "))} vowel" class="vowel-dot-img" width="24" height="24" loading="lazy">`)
+            .join("");
+          const vowelRow = vowelsHtml ? `<div class="vowel-dot-row">${vowelsHtml}</div>` : "";
+          return `
+            <div class="vocab-grid-item">
+              <img src="${escapeHtml(it.img)}" alt="${escapeHtml(it.alt || it.enPlain || "")}" class="vocab-grid-img" loading="lazy">
+              ${cardObj.vowelsBelowWord ? `<span class="vocab-grid-en">${it.enHtml || escapeHtml(it.enPlain)}</span>${vowelRow}` : `${vowelRow}<span class="vocab-grid-en">${it.enHtml || escapeHtml(it.enPlain)}</span>`}
+              ${it.tet ? `<span class="vocab-grid-tet">${escapeHtml(it.tet)}</span>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="vocab-card" style="margin-bottom:16px;">
+          ${cardObj.cardTitleEn ? `<h3 class="vocab-card-title">${cardObj.cardTitleEn}</h3>` : ""}
+          ${cardObj.cardTitleTet ? `<p class="vocab-card-sub">${cardObj.cardTitleTet}</p>` : ""}
+          <div class="vocab-grid ${gridMod}">${itemsHtml}</div>
+        </div>
+      `;
+    }
+
+    const cardsHtml = sec.groups ? sec.groups.map((g) => renderOneCard(g)).join("") : renderOneCard(sec);
 
     return `
       <section class="lesson-section" aria-labelledby="sec-${sec.id}">
@@ -783,11 +859,7 @@
         ${sec.preQuestionEn ? renderInstructionRow(["speak"], sec.preQuestionEn, sec.preQuestionTet || "") : ""}
         ${renderInstructionRow(sec.icons, sec.instructionEnHtml || escapeHtml(sec.instructionEn || ""), sec.instructionTetHtml || escapeHtml(sec.instructionTet || ""))}
         ${renderAudioPlayer(sec.audio)}
-        <div class="vocab-card">
-          ${sec.cardTitleEn ? `<h3 class="vocab-card-title">${sec.cardTitleEn}</h3>` : ""}
-          ${sec.cardTitleTet ? `<p class="vocab-card-sub">${sec.cardTitleTet}</p>` : ""}
-          <div class="vocab-grid ${gridMod}">${itemsHtml}</div>
-        </div>
+        ${cardsHtml}
       </section>
     `;
   }
@@ -831,12 +903,12 @@
         ${renderSectionHeader(sec.labelEn, sec.labelTet)}
         ${renderReferenceCallout(sec.reference)}
         <div style="margin-top:16px;">
-          ${renderInstructionRow(sec.icons, escapeHtml(sec.instructionEn), escapeHtml(sec.instructionTet))}
+          ${renderInstructionRow(sec.icons, escapeHtml(sec.instructionEn), escapeHtml(sec.instructionTet || ""))}
           ${renderAudioPlayer(sec.audio)}
           <div class="dice-strip">
             <span class="die-face" aria-hidden="true">⚀</span><span>1 one,</span>
             <span class="die-face" aria-hidden="true">⚁</span><span>2 two,</span>
-            <span class="die-face" aria-hidden="true">⚂</span><span>3 three… , 30 thirty!</span>
+            <span class="die-face" aria-hidden="true">⚂</span><span>${escapeHtml(sec.diceEndText || "3 three… , 30 thirty!")}</span>
           </div>
         </div>
       </section>
@@ -909,80 +981,212 @@
       )
       .join("");
 
+    const stepsHtml = (sec.steps || [])
+      .map((s) => `<p class="practice-lead" style="margin:8px auto;">${s.enHtml}<span class="practice-lead-tet">${s.tetHtml}</span></p>`)
+      .join("");
+
+    const photoHtml = sec.photo
+      ? `<figure class="photo-frame" style="max-width:620px;margin:0 auto 14px;">
+           <img src="${escapeHtml(sec.photo.src)}" alt="${escapeHtml(sec.photo.alt)}" loading="lazy">
+         </figure>
+         ${sec.photo.caption ? `<p class="photo-caption">${escapeHtml(sec.photo.caption)}</p>` : ""}`
+      : "";
+
+    const hasGameBox = Boolean(sec.introEnHtml || rulesHtml);
+    const gameBoxHtml = hasGameBox
+      ? `<div class="game-card">
+           <span class="game-card-banner">${escapeHtml(sec.gameTitle)}</span>
+           ${sec.introEnHtml ? `<div>${sec.introEnHtml}</div>` : ""}
+           ${sec.introTetHtml ? `<div style="font-style:italic;color:var(--text-tetun);font-size:0.94rem;">${sec.introTetHtml}</div>` : ""}
+           ${rulesHtml ? `<ul class="game-rules">${rulesHtml}</ul>` : ""}
+           ${sec.outroEnHtml ? `<div style="margin-top:10px;">${sec.outroEnHtml}</div>` : ""}
+           ${sec.outroTetHtml ? `<div style="font-style:italic;color:var(--text-tetun);font-size:0.92rem;">${sec.outroTetHtml}</div>` : ""}
+         </div>`
+      : `<div style="text-align:center;margin-bottom:12px;">
+           <span class="game-card-banner" style="background:#DBEAFE;color:var(--brand-navy);">${escapeHtml(sec.gameTitle)}</span>
+           ${sec.gameTitleTet ? `<div style="font-style:italic;color:var(--text-tetun);font-size:0.92rem;">${escapeHtml(sec.gameTitleTet)}</div>` : ""}
+         </div>`;
+
+    const extraExampleHtml = sec.exampleHtml ? sec.exampleHtml : "";
+
     return `
       <section class="lesson-section" aria-labelledby="sec-${sec.id}">
         ${renderSectionHeader(sec.labelEn, sec.labelTet)}
-        <div class="game-card">
-          <span class="game-card-banner">${escapeHtml(sec.gameTitle)}</span>
-          <div>${sec.introEnHtml}</div>
-          <div style="font-style:italic;color:var(--text-tetun);font-size:0.94rem;">${sec.introTetHtml}</div>
-          <ul class="game-rules">${rulesHtml}</ul>
-          <div style="margin-top:10px;">${sec.outroEnHtml}</div>
-          <div style="font-style:italic;color:var(--text-tetun);font-size:0.92rem;">${sec.outroTetHtml}</div>
-        </div>
-        ${
-          sec.photo
-            ? `<figure class="photo-frame" style="max-width:620px;margin:0 auto;">
-                 <img src="${escapeHtml(sec.photo.src)}" alt="${escapeHtml(sec.photo.alt)}" loading="lazy">
-               </figure>
-               ${sec.photo.caption ? `<p class="photo-caption">${escapeHtml(sec.photo.caption)}</p>` : ""}`
-            : ""
-        }
+        ${sec.photoFirst ? `${gameBoxHtml}${photoHtml}${stepsHtml}${extraExampleHtml}` : `${gameBoxHtml}${stepsHtml}${photoHtml}${extraExampleHtml}`}
       </section>
     `;
   }
 
-  function renderSoundsSection(sec) {
-    const colsHtml = sec.columns
-      .map((colGroups) => {
-        const groupsHtml = colGroups
-          .map((grp) => {
-            const wordsHtml = grp.words.map((w) => `<li>${w}</li>`).join("");
-            return `
-              <div class="vowel-group">
-                <img src="${escapeHtml(grp.icon)}" alt="${escapeHtml(grp.vowelName)} vowel sound" class="vowel-badge-img" width="48" height="48">
-                <ul class="vowel-words">${wordsHtml}</ul>
-              </div>
-            `;
-          })
-          .join("");
-        return `<div class="vowel-col">${groupsHtml}</div>`;
-      })
+  function renderLanguageFocusSection(sec) {
+    let bodyHtml = "";
+    if (sec.table) {
+      const ths = sec.table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+      const trs = sec.table.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
+      bodyHtml += `<table class="lf-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+    if (sec.pronounCards) {
+      const gridMod = sec.pronounCards.length === 3 ? "pronoun-grid--3" : "";
+      const tiles = sec.pronounCards
+        .map(
+          (c) => `
+            <div class="pronoun-tile">
+              ${c.img ? `<img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.word)}" class="pronoun-photo ${c.contain ? "pronoun-photo--contain" : ""}" loading="lazy">` : ""}
+              <span class="pronoun-word-big">${escapeHtml(c.word)}</span>
+              <span class="pronoun-vowel-line">
+                ${c.slug ? `<img src="./images/vowels/${escapeHtml(c.slug)}.png" alt="" class="vowel-dot-img" width="24" height="24">` : ""}
+                <span>${escapeHtml(c.caption || c.word)}</span>
+              </span>
+            </div>
+          `
+        )
+        .join("");
+      bodyHtml += `<div class="lang-focus-card"><div class="pronoun-grid ${gridMod}">${tiles}</div></div>`;
+    }
+    if (sec.formGroups) {
+      bodyHtml += sec.formGroups
+        .map((fg) => {
+          const gridMod = fg.items.length === 3 ? "pronoun-grid--3" : "";
+          const tiles = fg.items
+            .map(
+              (c) => `
+                <div class="pronoun-tile">
+                  ${c.img ? `<img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.word)}" class="pronoun-photo ${c.contain ? "pronoun-photo--contain" : ""}" loading="lazy">` : ""}
+                  <span class="pronoun-word-big">${escapeHtml(c.word)}</span>
+                  <span class="pronoun-vowel-line">
+                    ${c.slug ? `<img src="./images/vowels/${escapeHtml(c.slug)}.png" alt="" class="vowel-dot-img" width="24" height="24">` : ""}
+                    <span>${c.captionHtml || escapeHtml(c.caption || c.word)}</span>
+                  </span>
+                </div>
+              `
+            )
+            .join("");
+          return `
+            <div class="lang-focus-card">
+              <h3 class="lang-focus-heading">${fg.titleEnHtml}</h3>
+              <p class="lang-focus-sub">${fg.titleTetHtml}</p>
+              <div class="pronoun-grid ${gridMod}">${tiles}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+    const notesHtml = (sec.notes || [])
+      .map((n) => `<p class="practice-lead" style="margin-top:10px;">${n.enHtml}<span class="practice-lead-tet">${n.tetHtml}</span></p>`)
       .join("");
 
     return `
       <section class="lesson-section" aria-labelledby="sec-${sec.id}">
         ${renderSectionHeader(sec.labelEn, sec.labelTet)}
-        ${renderInstructionRow(sec.icons, escapeHtml(sec.instructionEn), escapeHtml(sec.instructionTet))}
+        ${sec.topicEn ? `<p class="practice-lead" style="margin-bottom:8px;">${sec.topicEn}<span class="practice-lead-tet">${sec.topicTet || ""}</span></p>` : ""}
+        ${sec.instructionEn ? renderInstructionRow(sec.icons, sec.instructionEnHtml || escapeHtml(sec.instructionEn), sec.instructionTetHtml || escapeHtml(sec.instructionTet || "")) : ""}
         ${renderAudioPlayer(sec.audio)}
+        ${bodyHtml}
+        ${notesHtml}
+      </section>
+    `;
+  }
 
+  function renderIdCardsSection(sec) {
+    const cardsHtml = (sec.cards || [])
+      .map(
+        (c, idx) => `
+          <div class="id-card-box" data-id-card="${idx}">
+            <div class="id-card-top">
+              <span class="id-card-title">${escapeHtml(c.roleLabel)}</span>
+              <button type="button" class="id-reveal-btn" data-reveal-card="${idx}">Show Card</button>
+            </div>
+            <div class="id-card-body">
+              <img src="${escapeHtml(c.photo)}" alt="${escapeHtml(c.roleLabel)} portrait" class="id-card-photo" width="86" height="86">
+              <div class="id-card-fields">
+                <div>Name: <span class="id-field-val" data-secret="${escapeHtml(c.name)}"><span class="id-field-hidden">••••••</span></span><span class="id-field-tet">Naran</span></div>
+                <div>From: <span class="id-field-val" data-secret="${escapeHtml(c.from)}"><span class="id-field-hidden">••••••</span></span><span class="id-field-tet">Hosi</span></div>
+                <div>Age: <span class="id-field-val" data-secret="${escapeHtml(c.age)}"><span class="id-field-hidden">••</span></span><span class="id-field-tet">Idade</span></div>
+              </div>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+
+    return `
+      <section class="lesson-section" aria-labelledby="sec-${sec.id}">
+        ${renderSectionHeader(sec.labelEn, sec.labelTet)}
+        <p class="practice-lead">${escapeHtml(sec.leadEn)}<span class="practice-lead-tet">${escapeHtml(sec.leadTet)}</span></p>
+        ${renderInstructionRow(sec.icons, escapeHtml(sec.instructionEn), escapeHtml(sec.instructionTet || ""))}
+        <div class="question-bubble-banner" style="max-width:560px;">
+          <span class="question-bubble-en">${escapeHtml(sec.promptEn)}</span>
+          <span class="question-bubble-tet">${escapeHtml(sec.promptTet)}</span>
+        </div>
+        <div class="id-cards-grid">${cardsHtml}</div>
+      </section>
+    `;
+  }
+
+  function renderCustomHtmlSection(sec) {
+    return `
+      <section class="lesson-section" aria-labelledby="sec-${sec.id}">
+        ${renderSectionHeader(sec.labelEn, sec.labelTet)}
+        ${sec.instructionEn ? renderInstructionRow(sec.icons, sec.instructionEnHtml || escapeHtml(sec.instructionEn), sec.instructionTetHtml || escapeHtml(sec.instructionTet || "")) : ""}
+        ${renderAudioPlayer(sec.audio)}
+        ${sec.bodyHtml}
+      </section>
+    `;
+  }
+
+  function renderSoundsSection(sec) {
+    let bodyHtml = "";
+    if (sec.rows) {
+      bodyHtml = `
+        <div class="sounds-rows">
+          ${sec.rows
+            .map(
+              (r) => `
+                <div class="sounds-row-item">
+                  ${r.slug ? `<img src="./images/vowels/${escapeHtml(r.slug)}.png" alt="${escapeHtml(r.slug.replace(/-/g, " "))} vowel" class="vowel-badge-img" style="width:36px;height:36px;">` : ""}
+                  <div class="line-text">
+                    <span class="line-en">${r.enHtml}</span>
+                    <span class="line-tet">${escapeHtml(r.tet)}</span>
+                  </div>
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      `;
+    } else {
+      const colsHtml = (sec.columns || [])
+        .map((colGroups) => {
+          const groupsHtml = colGroups
+            .map((grp) => {
+              const wordsHtml = grp.words.map((w) => `<li>${w}</li>`).join("");
+              return `
+                <div class="vowel-group">
+                  <img src="${escapeHtml(grp.icon)}" alt="${escapeHtml(grp.vowelName)} vowel sound" class="vowel-badge-img" width="48" height="48">
+                  <ul class="vowel-words">${wordsHtml}</ul>
+                </div>
+              `;
+            })
+            .join("");
+          return `<div class="vowel-col">${groupsHtml}</div>`;
+        })
+        .join("");
+
+      bodyHtml = `
         <div class="sounds-layout">
-          <div class="vowel-columns" role="region" aria-label="English color vowel word groups">
+          <div class="vowel-columns" style="grid-template-columns:repeat(${(sec.columns || []).length},1fr);" role="region" aria-label="English color vowel word groups">
             ${colsHtml}
           </div>
-
-          ${
-            sec.reference.resourceId
-              ? `<button type="button" class="reference-callout reference-callout--link" data-open-resource="${escapeHtml(sec.reference.resourceId)}">
-                   <div class="file-folder-badge" aria-hidden="true">
-                     <div class="file-folder-label">${escapeHtml(sec.reference.folderLabel)}</div>
-                   </div>
-                   <div class="reference-text">
-                     <span class="reference-en">${escapeHtml(sec.reference.en)} →</span>
-                     <span class="reference-tet">${escapeHtml(sec.reference.tet)}</span>
-                   </div>
-                 </button>`
-              : `<aside class="reference-callout">
-                   <div class="file-folder-badge" aria-hidden="true">
-                     <div class="file-folder-label">${escapeHtml(sec.reference.folderLabel)}</div>
-                   </div>
-                   <div class="reference-text">
-                     <span class="reference-en">${escapeHtml(sec.reference.en)}</span>
-                     <span class="reference-tet">${escapeHtml(sec.reference.tet)}</span>
-                   </div>
-                 </aside>`
-          }
+          ${renderReferenceCallout(sec.reference)}
         </div>
+      `;
+    }
+
+    return `
+      <section class="lesson-section" aria-labelledby="sec-${sec.id}">
+        ${renderSectionHeader(sec.labelEn, sec.labelTet)}
+        ${renderInstructionRow(sec.icons, escapeHtml(sec.instructionEn), escapeHtml(sec.instructionTet || ""))}
+        ${renderAudioPlayer(sec.audio)}
+        ${bodyHtml}
       </section>
     `;
   }
@@ -1097,6 +1301,17 @@
          </div>`
       : "";
 
+    const mindMapStarterHtml = sec.mindMapStarter
+      ? `<div class="mindmap-starter">
+           <div class="mindmap-starter-center">${escapeHtml(sec.mindMapStarter.center)}</div>
+           <div class="mindmap-starter-branch">${escapeHtml(sec.mindMapStarter.branch)}</div>
+         </div>`
+      : "";
+
+    const footerBannerHtml = sec.footerBannerImg
+      ? `<figure style="max-width:620px;margin:18px auto 0;"><img src="${escapeHtml(sec.footerBannerImg.src)}" alt="${escapeHtml(sec.footerBannerImg.alt)}" loading="lazy" style="border-radius:12px;"></figure>`
+      : "";
+
     const mainBody = sec.photo
       ? `<div class="split-grid split-grid--photo-first">
            <div>
@@ -1109,11 +1324,20 @@
          </div>`
       : `<div style="max-width:560px;margin:0 auto;">
            ${cardHtml}
+           ${mindMapStarterHtml}
            ${mindMapHtml}
            ${promiseChipsHtml}
            ${badgesHtml}
            ${closingHtml}
+           ${footerBannerHtml}
          </div>`;
+
+    if (sec._bare) {
+      return `
+        ${sec.instructionEn ? renderInstructionRow(sec.icons, sec.instructionEnHtml || escapeHtml(sec.instructionEn), sec.instructionTetHtml || escapeHtml(sec.instructionTet || "")) : ""}
+        ${cardsHtml}
+      `;
+    }
 
     return `
       <section class="lesson-section" aria-labelledby="sec-${sec.id}">
@@ -1158,7 +1382,9 @@
       return;
     }
 
-    const pillMod = period === 2 ? "lesson-code-pill--p2" : period === 3 ? "lesson-code-pill--p3" : "";
+    const isUnit2 = period === 1 && Number(lessonNum) >= 13 && Number(lessonNum) <= 21;
+    const pillMod = period === 2 ? "lesson-code-pill--p2" : period === 3 ? "lesson-code-pill--p3" : isUnit2 ? "lesson-code-pill--u2" : "";
+    const titleMod = isUnit2 ? "lesson-title-en--u2" : "";
     const sectionsHtml = lesson.sections
       .map((sec) => {
         if (sec.type === "dialogue") return renderDialogueSection(sec);
@@ -1171,6 +1397,9 @@
         if (sec.type === "vocab-numbers") return renderVocabNumbersSection(sec);
         if (sec.type === "book-guide") return renderBookGuideSection(sec);
         if (sec.type === "game") return renderGameSection(sec);
+        if (sec.type === "language-focus") return renderLanguageFocusSection(sec);
+        if (sec.type === "id-cards") return renderIdCardsSection(sec);
+        if (sec.type === "custom-html") return renderCustomHtmlSection(sec);
         return "";
       })
       .join("");
@@ -1179,7 +1408,7 @@
       <article class="lesson-article">
         <header class="lesson-hero">
           <span class="lesson-code-pill ${pillMod}">${escapeHtml(lesson.code)}</span>
-          <h1 class="lesson-title-en">${escapeHtml(lesson.titleEn)}</h1>
+          <h1 class="lesson-title-en ${titleMod}">${escapeHtml(lesson.titleEn)}</h1>
           <p class="lesson-title-tet">${escapeHtml(lesson.titleTet)}</p>
         </header>
         ${sectionsHtml}
@@ -1190,6 +1419,21 @@
     initPracticeCards();
     initResourceLinks();
     initPromiseChips();
+    initIdCards();
+  }
+
+  function initIdCards() {
+    lessonContainer.querySelectorAll("[data-reveal-card]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest("[data-id-card]");
+        if (!card) return;
+        const showing = btn.classList.toggle("is-shown");
+        btn.textContent = showing ? "Hide Card" : "Show Card";
+        card.querySelectorAll("[data-secret]").forEach((el) => {
+          el.innerHTML = showing ? escapeHtml(el.dataset.secret) : `<span class="id-field-hidden">••••••</span>`;
+        });
+      });
+    });
   }
 
   function initPromiseChips() {
@@ -1943,8 +2187,10 @@
         textInputs.forEach((inp) => inp.classList.remove("is-correct", "is-empty-warn"));
       }
 
+      const reusableChips = card.dataset.reusableChips === "true";
+
       function releaseChip(chipIdx) {
-        if (chipIdx === undefined || chipIdx === "") return;
+        if (reusableChips || chipIdx === undefined || chipIdx === "") return;
         const chip = chips.find((c) => c.dataset.chipIdx === String(chipIdx));
         if (chip) {
           chip.classList.remove("is-used");
@@ -2001,8 +2247,10 @@
           target.textContent = chip.dataset.chipValue;
           target.classList.add("is-filled");
 
-          chip.classList.add("is-used");
-          chip.disabled = true;
+          if (!reusableChips) {
+            chip.classList.add("is-used");
+            chip.disabled = true;
+          }
 
           setActiveBlank(findNextEmptyBlank());
         });
